@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dr. NP Abhinav | Clinic Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --sky-blue: #00B4D8; --pale-red: #FF4D4D; --white: #FFFFFF; --bg: #F8FAFC; --text: #1E293B; --green: #10B981; --yellow: #F59E0B; --border: #E2E8F0; }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 10px; }
+        .container { max-width: 750px; margin: auto; }
+        header { background: linear-gradient(135deg, #00B4D8, #0077B6); color: white; padding: 25px 15px; border-radius: 20px; text-align: center; margin-bottom: 15px; }
+        .card { background: var(--white); border-radius: 18px; padding: 18px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h2 { font-size: 1rem; color: var(--sky-blue); margin: 0 0 15px 0; border-left: 4px solid var(--sky-blue); padding-left: 10px; text-transform: uppercase; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .full-width { grid-column: span 2; }
+        .form-group { margin-bottom: 10px; }
+        label { display: block; font-size: 0.7rem; font-weight: 700; margin-bottom: 4px; color: #64748B; text-transform: uppercase; }
+        input, textarea, select { width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.9rem; background: #FAFBFC; }
+        .vital-row { display: flex; align-items: center; gap: 8px; }
+        .dot { height: 12px; width: 12px; border-radius: 50%; background: #CBD5E1; flex-shrink: 0; }
+        .dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+        .dot.yellow { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+        .dot.red { background: var(--pale-red); box-shadow: 0 0 6px var(--pale-red); }
+        .rx-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; min-width: 650px; }
+        th { background: #F1F5F9; padding: 8px; font-size: 0.65rem; border: 1px solid #EEE; text-align: center; }
+        td { border: 1px solid #EEE; padding: 2px; }
+        .rx-input { width: 100%; border: none; padding: 8px; text-align: center; font-size: 0.85rem; }
+        .btn { width: 100%; padding: 16px; border: none; border-radius: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+        .btn-save { background: var(--green); color: white; margin-top: 20px; font-size: 1.1rem; }
+        .btn-search { background: var(--sky-blue); color: white; padding: 8px; font-size: 0.8rem; margin-top: 5px; }
+        .btn-print { background: var(--text); color: white; }
+        @media print { .no-print { display: none !important; } .card { box-shadow: none; border: 1px solid #EEE; border-radius: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 style="margin:0; font-size: 1.6rem;">Dr. NP Abhinav</h1>
+        <div style="font-weight:400; font-size: 0.85rem; margin-top: 4px;">MBBS | Medical Practitioner</div>
+    </header>
+
+    <div class="card">
+        <h2>Patient Records</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Patient Number</label>
+                <input type="text" id="p_num">
+                <button class="btn btn-search no-print" onclick="searchPatient()">🔍 Search Patient</button>
+            </div>
+            <div class="form-group"><label>Name</label><input type="text" id="p_name"></div>
+            <div class="form-group"><label>Date of Visit</label><input type="date" id="visitDate"></div>
+            <div class="form-group"><label>Last Visit Date</label><input type="date" id="p_last_visit"></div>
+            <div class="form-group"><label>Age</label><input type="number" id="p_age"></div>
+            <div class="form-group"><label>Sex</label><select id="p_sex"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="form-group full-width"><label>Occupation</label><input type="text" id="p_occ"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Clinical Vitals</h2>
+        <div class="form-grid">
+            <div class="form-group"><label>Height (m)</label><input type="number" id="h" step="0.01" oninput="calc()"></div>
+            <div class="form-group"><label>Weight (kg)</label><input type="number" id="w" step="0.1" oninput="calc()"></div>
+            <div class="form-group full-width"><label>Automatic BMI</label><div class="vital-row"><input type="text" id="bmi" readonly style="background:#f1f5f9;"><div id="bmi-dot" class="dot"></div></div></div>
+            <div class="form-group"><label>BP (Sys/Dia)</label><div class="vital-row"><input type="text" id="bp" oninput="calc()"><div id="bp-dot" class="dot"></div></div></div>
+            <div class="form-group"><label>Blood Group</label><input type="text" id="p_bg"></div>
+            <div class="form-group"><label>Temp (°F)</label><div class="vital-row"><input type="number" id="temp" oninput="calc()"><div id="temp-dot" class="dot"></div></div></div>
+            <div class="form-group"><label>Pulse Rate</label><div class="vital-row"><input type="number" id="pulse" oninput="calc()"><div id="pulse-dot" class="dot"></div></div></div>
+            <div class="form-group"><label>Resp Rate</label><div class="vital-row"><input type="number" id="resp" oninput="calc()"><div id="resp-dot" class="dot"></div></div></div>
+            <div class="form-group"><label>SpO2 (%)</label><div class="vital-row"><input type="number" id="spo2" oninput="calc()"><div id="spo2-dot" class="dot"></div></div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>History & Health</h2>
+        <div class="form-grid">
+            <div class="form-group"><label>Last Menstrual Period</label><input type="date" id="p_lmp"></div>
+            <div class="form-group"><label>Pregnancy Status</label><input type="text" id="p_preg"></div>
+            <div class="form-group full-width"><label>Allergy List</label><textarea id="p_allergy" rows="1"></textarea></div>
+            <div class="form-group full-width"><label>Vaccination Records</label><textarea id="p_vacc" rows="1"></textarea></div>
+            <div class="form-group"><label>Past Med History</label><textarea id="p_pmh" rows="1"></textarea></div>
+            <div class="form-group"><label>Past Surg History</label><textarea id="p_psh" rows="1"></textarea></div>
+            <div class="form-group"><label>Family History</label><textarea id="p_fh" rows="1"></textarea></div>
+            <div class="form-group"><label>Current Medications</label><textarea id="p_curr_med" rows="1"></textarea></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Consultation</h2>
+        <div class="form-group"><label>Complaint of Patient</label><textarea id="p_complaint" rows="2"></textarea></div>
+        <div class="form-grid">
+            <div class="form-group"><label>Duration</label><input type="text" id="p_dur"></div>
+            <div class="form-group"><label>Severity (1-10)</label><input type="number" id="p_sev" min="1" max="10"></div>
+        </div>
+        <div class="form-group"><label>Diagnosis</label><input type="text" id="p_diag"></div>
+    </div>
+
+    <div class="card">
+        <h2>Meds Prescribed</h2>
+        <div class="rx-wrapper">
+            <table id="rxTable">
+                <thead>
+                    <tr><th rowspan="2">Name</th><th rowspan="2">Dosage</th><th colspan="4">Timing</th><th rowspan="2">Days</th></tr>
+                    <tr><th>M</th><th>A</th><th>E</th><th>N</th></tr>
+                </thead>
+                <tbody id="rxBody">
+                    <tr><td><input type="text" class="rx-input"></td><td><input type="text" class="rx-input"></td><td><input type="text" class="rx-input"></td><td><input type="text" class="rx-input"></td><td><input type="text" class="rx-input"></td><td><input type="text" class="rx-input"></td><td><input type="text" class="rx-input"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <button class="btn no-print" style="background:#F1F5F9; border:1px dashed #94A3B8;" onclick="addRow()">+ Add New Medicine Row</button>
+    </div>
+
+    <div class="card">
+        <div class="form-group"><label>Next Visit Date</label><input type="date" id="p_next"></div>
+        <button id="saveBtn" class="btn btn-save no-print" onclick="saveRecord()">💾 SAVE / UPDATE RECORD</button>
+        <button class="btn btn-print no-print" onclick="window.print()">🖨️ PRINT PRESCRIPTION</button>
+    </div>
+</div>
+
+<script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxkIUytCbaDzp4buiTF0qXQdlXlAg5XaN9T58NU1LwEERdWbK2SpzIXlsuBU7CJs2Gg/exec'; 
+
+    document.getElementById('visitDate').valueAsDate = new Date();
+
+    function calc() {
+        const w = parseFloat(document.getElementById('w').value);
+        const h = parseFloat(document.getElementById('h').value);
+        if(w > 0 && h > 0) {
+            const bmi = (w / (h * h)).toFixed(2);
+            document.getElementById('bmi').value = bmi;
+            updateDot('bmi-dot', bmi, 18.5, 24.9);
+        }
+        const bp = document.getElementById('bp').value;
+        if(bp.includes('/')) updateDot('bp-dot', parseInt(bp.split('/')[0]), 90, 120);
+        updateDot('temp-dot', document.getElementById('temp').value, 97, 99);
+        updateDot('pulse-dot', document.getElementById('pulse').value, 60, 100);
+        updateDot('resp-dot', document.getElementById('resp').value, 12, 18);
+        const spo2 = document.getElementById('spo2').value;
+        if(spo2) document.getElementById('spo2-dot').className = 'dot ' + (spo2 < 94 ? 'red' : 'green');
+    }
+
+    function updateDot(id, val, low, high) {
+        const el = document.getElementById(id);
+        if(!val) { el.className = 'dot'; return; }
+        el.className = 'dot ' + (val < low ? 'yellow' : val <= high ? 'green' : 'red');
+    }
+
+    function addRow() {
+        const row = document.getElementById('rxBody').insertRow();
+        for(let i=0; i<7; i++) row.insertCell(i).innerHTML = '<input type="text" class="rx-input">';
+    }
+
+    async function searchPatient() {
+        const pNum = document.getElementById('p_num').value;
+        if(!pNum) return alert("Enter Patient Number first");
+        
+        const btn = document.querySelector('.btn-search');
+        btn.innerText = "Searching...";
+
+        try {
+            const response = await fetch(`${WEB_APP_URL}?p_num=${pNum}`);
+            const data = await response.json();
+            
+            if(data === "Not Found") {
+                alert("No patient found with this ID.");
+            } else {
+                // Mapping the data back to IDs
+                const ids = ['p_num', 'p_name', 'visitDate', 'p_last_visit', 'p_age', 'p_sex', 'h', 'w', 'bmi', 'bp', 'p_bg', 'temp', 'pulse', 'resp', 'spo2', 'p_lmp', 'p_preg', 'p_allergy', 'p_vacc', 'p_pmh', 'p_psh', 'p_fh', 'p_curr_med', 'p_occ', 'p_complaint', 'p_dur', 'p_sev', 'p_diag'];
+                ids.forEach((id, index) => {
+                    if(document.getElementById(id)) document.getElementById(id).value = data[index];
+                });
+                alert("Record loaded! You can now edit and save.");
+                calc(); // Refresh dots
+            }
+        } catch (e) {
+            alert("Error finding patient. Ensure Web App is deployed correctly.");
+        } finally {
+            btn.innerText = "🔍 Search Patient";
+        }
+    }
+
+    async function saveRecord() {
+        const btn = document.getElementById('saveBtn');
+        btn.innerText = "SAVING...";
+        btn.disabled = true;
+        
+        let meds = "";
+        document.querySelectorAll('#rxBody tr').forEach(row => {
+            const i = row.querySelectorAll('input');
+            if(i[0].value) meds += `${i[0].value}(${i[1].value}) ${i[2].value}-${i[3].value}-${i[4].value}-${i[5].value} [${i[6].value}d]; `;
+        });
+
+        const formData = [
+            document.getElementById('p_num').value, document.getElementById('p_name').value,
+            document.getElementById('visitDate').value, document.getElementById('p_last_visit').value,
+            document.getElementById('p_age').value, document.getElementById('p_sex').value,
+            document.getElementById('h').value, document.getElementById('w').value, document.getElementById('bmi').value,
+            document.getElementById('bp').value, document.getElementById('p_bg').value,
+            document.getElementById('temp').value, document.getElementById('pulse').value,
+            document.getElementById('resp').value, document.getElementById('spo2').value,
+            document.getElementById('p_lmp').value, document.getElementById('p_preg').value,
+            document.getElementById('p_allergy').value, document.getElementById('p_vacc').value,
+            document.getElementById('p_pmh').value, document.getElementById('p_psh').value,
+            document.getElementById('p_fh').value, document.getElementById('p_curr_med').value,
+            document.getElementById('p_occ').value, document.getElementById('p_complaint').value,
+            document.getElementById('p_dur').value, document.getElementById('p_sev').value,
+            document.getElementById('p_diag').value, meds, document.getElementById('p_next').value
+        ];
+
+        try {
+            await fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(formData) });
+            alert("Success! Data synced with Google Sheets.");
+        } catch (e) {
+            alert("Error: " + e);
+        } finally {
+            btn.innerText = "💾 SAVE / UPDATE RECORD";
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
